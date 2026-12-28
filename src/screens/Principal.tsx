@@ -47,7 +47,9 @@ export default function Principal({ g }: { g: EstadoGrupo }) {
 
   if (sobre?.tipo === 'form') {
     const p = sobre.id ? g.passeios.find((x) => x.id === sobre.id) ?? null : null
-    return <Formulario g={g} passeio={p} onFechar={fechar} onSalvo={(id) => setSobre({ tipo: 'detalhe', id })} />
+    // Cancelar na edição volta para o passeio; num passeio novo, volta para onde estava.
+    const cancelar = p ? () => setSobre({ tipo: 'detalhe', id: p.id }) : fechar
+    return <Formulario g={g} passeio={p} onFechar={cancelar} onApagado={fechar} onSalvo={(id) => setSobre({ tipo: 'detalhe', id })} />
   }
   if (sobre?.tipo === 'detalhe') {
     const p = g.passeios.find((x) => x.id === sobre.id)

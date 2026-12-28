@@ -83,7 +83,7 @@ export default function Detalhe({ g, p, onFechar, onEditar }: { g: EstadoGrupo; 
           <button type="button" disabled={ocupado} onClick={() => agir(() => marcarComprado(p.id, false))}>Desfazer</button>
         </div>
       ) : ate && ant ? (
-        <section className="compra" aria-label="Aviso para comprar">
+        <section className="caixa-compra" aria-label="Aviso para comprar">
           <span className="furo-lado esq" aria-hidden="true" />
           <span className="furo-lado dir" aria-hidden="true" />
           <span style={{ fontSize: 14, fontWeight: 600 }}>{p.internacional ? 'Comprar as passagens até' : 'Comprar até'}</span>

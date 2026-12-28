@@ -144,11 +144,11 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .algum-dia { margin-top: 20px; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border: 1.5px dashed var(--tracejado); border-radius: 14px; background: transparent; text-align: left; }
 
 /* ── Detalhe ── */
-.compra { position: relative; overflow: hidden; margin-top: 18px; padding: 18px 20px; background: var(--principal); color: var(--sobre-principal); border-radius: 16px; display: flex; flex-direction: column; gap: 4px; }
-.compra .furo-lado { position: absolute; top: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--fundo); }
-.compra .furo-lado.esq { left: -10px; } .compra .furo-lado.dir { right: -10px; }
-.compra strong { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.05; }
-.compra button { align-self: flex-start; margin-top: 10px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--sobre-principal); background: transparent; color: var(--sobre-principal); font-weight: 700; }
+.caixa-compra { position: relative; overflow: hidden; margin-top: 18px; padding: 18px 20px; background: var(--principal); color: var(--sobre-principal); border-radius: 16px; display: flex; flex-direction: column; gap: 4px; }
+.caixa-compra .furo-lado { position: absolute; top: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--fundo); }
+.caixa-compra .furo-lado.esq { left: -10px; } .caixa-compra .furo-lado.dir { right: -10px; }
+.caixa-compra strong { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.05; }
+.caixa-compra button { align-self: flex-start; margin-top: 10px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--sobre-principal); background: transparent; color: var(--sobre-principal); font-weight: 700; }
 .comprado { margin-top: 18px; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--suave); color: var(--tinta); }
 .comprado button { margin-left: auto; min-height: 44px; border: 0; background: transparent; color: var(--principal); font-weight: 700; }
 .linha-valor { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }

@@ -23,8 +23,8 @@ function comProtocolo(url: string): string {
   return /^https?:\/\//i.test(u) ? u : `https://${u}`
 }
 
-export default function Formulario({ g, passeio, onFechar, onSalvo }: {
-  g: EstadoGrupo; passeio: Passeio | null; onFechar: () => void; onSalvo: (id: string) => void
+export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }: {
+  g: EstadoGrupo; passeio: Passeio | null; onFechar: () => void; onApagado: () => void; onSalvo: (id: string) => void
 }) {
   const p = passeio
   const anoHoje = Number(g.hoje.slice(0, 4))
@@ -145,7 +145,7 @@ export default function Formulario({ g, passeio, onFechar, onSalvo }: {
     try {
       await apagarPasseio(p.id)
       await g.reload()
-      onFechar()
+      onApagado()
     } catch (err) {
       setErro(friendlyError(err))
       setOcupado(false)
