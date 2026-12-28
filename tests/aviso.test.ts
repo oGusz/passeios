@@ -61,6 +61,18 @@ describe('comprar logo', () => {
       ['chile', '2027-02-20'],
     ])
   })
+  it('com várias listas, cada prazo usa a antecedência da lista do passeio', () => {
+    const doCasal = { ...ilhabela, id: 'casal', grupo_id: 'g-casal' }
+    const dosAmigos = { ...ilhabela, id: 'amigos', grupo_id: 'g-amigos' }
+    const doisMeses = { ...REGRAS_PADRAO, faixas: REGRAS_PADRAO.faixas.map((f) => ({ ...f, dias: 0, meses: 2 })) }
+    const regrasDe = (p: { grupo_id: string }) => (p.grupo_id === 'g-amigos' ? doisMeses : REGRAS_PADRAO)
+    const itens = comprarLogo([doCasal, dosAmigos], hoje, regrasDe)
+    expect(itens.map((c) => [c.passeio.id, c.ate])).toEqual([
+      ['amigos', '2027-01-13'],
+      ['casal', '2027-02-13'],
+    ])
+    expect(itens[0].ate).not.toBe(itens[1].ate)
+  })
   it('já comprado sai; prazo vencido continua, marcado; passeio que já passou sai', () => {
     const comprado = { ...ilhabela, comprado_em: '2027-01-20T10:00:00Z' }
     expect(comprarLogo([comprado], hoje)).toEqual([])

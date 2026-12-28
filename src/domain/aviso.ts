@@ -50,14 +50,16 @@ export function fimDoPasseio(p: Pick<Passeio, 'quando' | 'data' | 'data_fim'>): 
   return p.data
 }
 
-export function comprarLogo(passeios: Passeio[], hoje: string, regras: Regras = REGRAS_PADRAO): ItemComprar[] {
+/** `regras` pode ser uma só ou, com várias listas, a regra da lista de cada passeio. */
+export function comprarLogo(passeios: Passeio[], hoje: string, regras: Regras | ((p: Passeio) => Regras) = REGRAS_PADRAO): ItemComprar[] {
+  const regraDe = typeof regras === 'function' ? regras : () => regras
   const limite = addDays(hoje, 30)
   const itens: ItemComprar[] = []
   for (const p of passeios) {
     if (p.comprado_em) continue
     const fim = fimDoPasseio(p)
     if (!fim || fim < hoje) continue
-    const ate = compraAte(p, regras)
+    const ate = compraAte(p, regraDe(p))
     if (!ate || ate > limite) continue
     itens.push({ passeio: p, ate, vencido: ate < hoje })
   }
