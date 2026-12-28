@@ -249,6 +249,8 @@ select.entrada { appearance: auto; }
 .seletor-lista span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seletor-lista svg { flex: none; transform: rotate(90deg); }
 .nome-lista { font-size: 13px; font-weight: 700; color: var(--principal); }
+.destino-lista { margin: 2px 0 6px; padding: 10px 14px; border-radius: 12px; background: var(--suave); color: var(--tinta); font-size: 15px; }
+.destino-lista strong { color: var(--principal); }
 .folha-fundo { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: rgb(0 0 0 / 0.4); animation: vt-aparece 0.2s ease both; }
 .folha { width: 100%; max-width: 480px; max-height: 85dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 8px 20px calc(22px + env(safe-area-inset-bottom)); background: var(--fundo); border-radius: 22px 22px 0 0; animation: sobe 0.26s var(--sai-rapido) both; }
 @keyframes sobe { from { transform: translateY(100%); } }

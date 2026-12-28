@@ -4,3 +4,17 @@ export function escolherLista(minhas: { grupo_id: string; entrou_em: string }[],
   const ordem = [...minhas].sort((a, b) => a.entrou_em.localeCompare(b.entrou_em))
   return ordem[0]?.grupo_id ?? null
 }
+
+/** Nome da lista que vai receber um passeio novo; só quando a pessoa tem mais de uma. */
+export function destinoNovo(listas: { id: string; nome: string }[], aberta: string): string | null {
+  if (listas.length < 2) return null
+  return listas.find((l) => l.id === aberta)?.nome ?? null
+}
+
+/** O formulário procura o passeio em todas as listas; se ele sumiu, nunca vira um passeio novo. */
+export function passeioParaEditar<P extends { id: string }>(id: string | undefined, todos: P[]):
+  { estado: 'novo' } | { estado: 'editar'; passeio: P } | { estado: 'sumiu' } {
+  if (!id) return { estado: 'novo' }
+  const passeio = todos.find((p) => p.id === id)
+  return passeio ? { estado: 'editar', passeio } : { estado: 'sumiu' }
+}

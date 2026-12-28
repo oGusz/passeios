@@ -11,6 +11,8 @@ export type DirecaoNav = 'frente' | 'volta' | 'troca'
 
 export function criarNavegacao<T>(historico: Historico, aoMudar: (topo: T | null, direcao: DirecaoNav) => void) {
   const pilha: T[] = []
+  // Telas que já pedimos para fechar e o navegador ainda não confirmou (popstate).
+  let pendentes = 0
   const avisar = (direcao: DirecaoNav) => aoMudar(pilha.length ? pilha[pilha.length - 1] : null, direcao)
 
   function abrir(tela: T) {
@@ -28,12 +30,15 @@ export function criarNavegacao<T>(historico: Historico, aoMudar: (topo: T | null
       avisar('troca')
     },
     voltar(n = 1) {
-      const k = Math.min(n, pilha.length)
-      if (k > 0) historico.go(-k)
+      const k = Math.min(n, pilha.length - pendentes)
+      if (k <= 0) return
+      pendentes += k
+      historico.go(-k)
     },
     /** Chamado no popstate com o estado da entrada em que o navegador parou. */
     aoVoltar(estado: unknown) {
       const nivel = typeof estado === 'object' && estado && 'passeios' in estado ? Number((estado as { passeios: unknown }).passeios) || 0 : 0
+      pendentes = 0
       pilha.length = Math.min(nivel, pilha.length)
       avisar('volta')
     },

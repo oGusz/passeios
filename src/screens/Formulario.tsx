@@ -5,6 +5,7 @@ import { buscarClima } from '../data/clima'
 import { linkMaps } from '../domain/agenda'
 import { foraDaEpoca, mesesPorExtenso, sugerirData } from '../domain/epoca'
 import { anoPadrao, jaPassou, moverPeriodo, precoInvalido } from '../domain/formulario'
+import { destinoNovo } from '../domain/listas'
 import { MESES, MESES_CURTOS, TIPOS } from '../domain/labels'
 import { parseValor } from '../domain/money'
 import type { Custo, Passeio, Quando, Tipo } from '../domain/types'
@@ -30,6 +31,8 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
   g: EstadoGrupo; passeio: Passeio | null; onFechar: () => void; onApagado: () => void; onSalvo: (id: string) => void
 }) {
   const p = passeio
+  // Com várias listas, o passeio novo mostra para qual lista vai.
+  const destino = p ? null : destinoNovo(g.listas, g.grupo!.id)
   const anoHoje = Number(g.hoje.slice(0, 4))
   const [nome, setNome] = useState(p?.nome ?? '')
   const [tipo, setTipo] = useState<Tipo | null>(p?.tipo ?? null)
@@ -220,6 +223,7 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
         <strong style={{ fontSize: 17 }}>{p ? 'Editar passeio' : 'Novo passeio'}</strong>
         <span style={{ width: 86 }} />
       </div>
+      {destino && <p className="destino-lista">Vai para a lista <strong>{destino}</strong></p>}
 
       <form className="form" onSubmit={salvar}>
         <label className="campo">

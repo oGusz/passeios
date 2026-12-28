@@ -66,3 +66,38 @@ describe('voltar entre as telas', () => {
     expect(t.topo()).toBeNull()
   })
 })
+
+describe('toques rápidos no voltar', () => {
+  it('dois "voltar" antes do navegador responder só fecham uma tela', () => {
+    const entradas: unknown[] = [null]
+    let i = 0
+    const pedidos: number[] = []
+    const historico = {
+      pushState(e: unknown) { entradas.splice(i + 1); entradas.push(e); i++ },
+      go(n: number) { pedidos.push(n) },
+    }
+    const nav = criarNavegacao<Tela>(historico, () => {})
+    nav.abrir({ tipo: 'detalhe', id: 'a' })
+    nav.voltar()
+    nav.voltar()
+    expect(pedidos).toEqual([-1])
+  })
+  it('depois que o navegador voltou, dá para voltar de novo', () => {
+    const entradas: unknown[] = [null]
+    let i = 0
+    const pedidos: number[] = []
+    const historico = {
+      pushState(e: unknown) { entradas.splice(i + 1); entradas.push(e); i++ },
+      go(n: number) { pedidos.push(n); i += n; setTimeout(() => nav.aoVoltar(entradas[i])) },
+    }
+    const nav = criarNavegacao<Tela>(historico, () => {})
+    nav.abrir({ tipo: 'detalhe', id: 'a' })
+    nav.abrir({ tipo: 'form', id: 'a' })
+    nav.voltar()
+    return new Promise<void>((pronto) => setTimeout(() => {
+      nav.voltar()
+      expect(pedidos).toEqual([-1, -1])
+      pronto()
+    }, 5))
+  })
+})

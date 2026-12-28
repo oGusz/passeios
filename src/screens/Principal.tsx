@@ -11,6 +11,7 @@ import Ajustes from './Ajustes'
 import Detalhe from './Detalhe'
 import Formulario from './Formulario'
 import Comecar from './Comecar'
+import { passeioParaEditar } from '../domain/listas'
 
 type Sobre =
   | { tipo: 'detalhe'; id: string }
@@ -67,7 +68,18 @@ export default function Principal({ g }: { g: EstadoGrupo }) {
     )
   }
   if (sobre?.tipo === 'form') {
-    const p = sobre.id ? g.passeios.find((x) => x.id === sobre.id) ?? null : null
+    // Procura em todas as listas; se o passeio foi apagado enquanto o formulário estava aberto, não vira um novo.
+    const alvo = passeioParaEditar(sobre.id, g.todosPasseios)
+    if (alvo.estado === 'sumiu') {
+      return (
+        <main className="app sem-abas">
+          <div className="topo"><h1 className="titulo">Passeio apagado</h1></div>
+          <p className="sub">Alguém da lista apagou este passeio enquanto você editava. Nada foi salvo.</p>
+          <button type="button" className="botao" style={{ marginTop: 24 }} onClick={() => nav.voltar(2)}>Voltar para a lista</button>
+        </main>
+      )
+    }
+    const p = alvo.estado === 'editar' ? alvo.passeio : null
     // Cancelar ou salvar na edição volta para o passeio; apagar volta para a lista.
     const salvo = p ? () => nav.voltar() : (id: string) => nav.trocar({ tipo: 'detalhe', id })
     return <Formulario g={g} passeio={p} onFechar={fechar} onApagado={() => nav.voltar(2)} onSalvo={salvo} />
