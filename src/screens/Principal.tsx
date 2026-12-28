@@ -1,24 +1,39 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EstadoGrupo } from '../data/useGrupo'
 import { readCoresEstacao, applyEstacao } from '../lib/estacaoTema'
 import { criarNavegacao } from '../lib/navegacao'
 import { comTransicao } from '../lib/transicao'
 import Abas, { type Aba } from '../components/Abas'
+import SeletorLista from '../components/SeletorLista'
 import Proximos from './Proximos'
 import AlgumDia from './AlgumDia'
 import Ajustes from './Ajustes'
 import Detalhe from './Detalhe'
 import Formulario from './Formulario'
+import Comecar from './Comecar'
 
-type Sobre = { tipo: 'detalhe'; id: string } | { tipo: 'form'; id?: string } | null
+type Sobre =
+  | { tipo: 'detalhe'; id: string }
+  | { tipo: 'form'; id?: string }
+  | { tipo: 'listas' }
+  | { tipo: 'nova' }
+  | { tipo: 'entrar'; codigo?: string }
+  | null
 
 export default function Principal({ g }: { g: EstadoGrupo }) {
   const [aba, setAba] = useState<Aba>('proximos')
   const [sobre, setSobre] = useState<Sobre>(null)
+  const atual = useRef<Sobre>(null)
   const [cores, setCores] = useState(readCoresEstacao)
   const [estacao, setEstacao] = useState(() => applyEstacao(readCoresEstacao(), g.hoje))
-  const nav = useMemo(() => criarNavegacao<Exclude<Sobre, null>>(window.history, (t, d) =>
-    comTransicao(d, () => { setSobre(t); window.scrollTo(0, 0) })), [])
+  const nav = useMemo(() => criarNavegacao<Exclude<Sobre, null>>(window.history, (t, d) => {
+    // A folha de listas tem animação própria; as outras telas deslizam.
+    const folha = t?.tipo === 'listas' || atual.current?.tipo === 'listas'
+    atual.current = t
+    const mudar = () => { setSobre(t); if (!folha) window.scrollTo(0, 0) }
+    if (folha) mudar()
+    else comTransicao(d, mudar)
+  }), [])
 
   useEffect(() => setEstacao(applyEstacao(cores, g.hoje)), [cores, g.hoje])
 
@@ -29,8 +44,28 @@ export default function Principal({ g }: { g: EstadoGrupo }) {
     return () => window.removeEventListener('popstate', onPop)
   }, [nav])
 
-  const fechar = useCallback(() => nav.voltar(), [nav])
+  // Link de convite com o app já em uso: abre "Entrar numa lista" com o código.
+  useEffect(() => {
+    const codigo = new URLSearchParams(window.location.search).get('convite')
+    if (!codigo) return
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+    nav.abrir({ tipo: 'entrar', codigo: codigo.toUpperCase() })
+  }, [nav])
 
+  const fechar = useCallback(() => nav.voltar(), [nav])
+  const abrirLista = (grupoId: string) => { g.trocarLista(grupoId); setAba('proximos') }
+
+  if (sobre?.tipo === 'nova' || sobre?.tipo === 'entrar') {
+    return (
+      <Comecar
+        nomeSugerido={g.eu?.nome ?? ''}
+        modoInicial={sobre.tipo === 'nova' ? 'criar' : 'entrar'}
+        codigoInicial={sobre.tipo === 'entrar' ? sobre.codigo ?? '' : ''}
+        onCancelar={fechar}
+        onPronto={async (gid) => { abrirLista(gid); await g.reload(); nav.voltar() }}
+      />
+    )
+  }
   if (sobre?.tipo === 'form') {
     const p = sobre.id ? g.passeios.find((x) => x.id === sobre.id) ?? null : null
     // Cancelar ou salvar na edição volta para o passeio; apagar volta para a lista.
@@ -44,10 +79,19 @@ export default function Principal({ g }: { g: EstadoGrupo }) {
 
   return (
     <>
-      {aba === 'proximos' && <Proximos g={g} estacao={estacao} onAbrir={(id) => nav.abrir({ tipo: 'detalhe', id })} onNovo={() => nav.abrir({ tipo: 'form' })} onAlgumDia={() => setAba('algum')} />}
+      {aba === 'proximos' && (
+        <Proximos g={g} estacao={estacao} onAbrir={(id) => nav.abrir({ tipo: 'detalhe', id })} onNovo={() => nav.abrir({ tipo: 'form' })}
+          onAlgumDia={() => setAba('algum')} onListas={() => nav.abrir({ tipo: 'listas' })} />
+      )}
       {aba === 'algum' && <AlgumDia g={g} onAbrir={(id) => nav.abrir({ tipo: 'detalhe', id })} onNovo={() => nav.abrir({ tipo: 'form' })} />}
-      {aba === 'ajustes' && <Ajustes g={g} cores={cores} onCores={setCores} />}
+      {aba === 'ajustes' && <Ajustes key={g.grupo?.id} g={g} cores={cores} onCores={setCores} />}
       <Abas aba={aba} onTrocar={(a) => { if (a !== aba) comTransicao('aba', () => { setAba(a); window.scrollTo(0, 0) }) }} />
+      {sobre?.tipo === 'listas' && (
+        <SeletorLista g={g} onFechar={fechar}
+          onEscolher={(id) => { abrirLista(id); nav.voltar() }}
+          onNova={() => nav.trocar({ tipo: 'nova' })}
+          onEntrar={() => nav.trocar({ tipo: 'entrar' })} />
+      )}
     </>
   )
 }

@@ -18,15 +18,17 @@ function lerVisao(): 'lista' | 'calendario' {
 // "Comprar logo" chama atenção só na primeira vez que aparece desde que o app abriu.
 let comprarJaChamou = false
 
-export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia }: {
-  g: EstadoGrupo; estacao: Estacao; onAbrir: (id: string) => void; onNovo: () => void; onAlgumDia: () => void
+export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia, onListas }: {
+  g: EstadoGrupo; estacao: Estacao; onAbrir: (id: string) => void; onNovo: () => void; onAlgumDia: () => void; onListas: () => void
 }) {
   const [visao, setVisao] = useState(lerVisao)
   const trocar = (v: 'lista' | 'calendario') => {
     if (v !== visao) comTransicao('troca', () => setVisao(v))
     try { localStorage.setItem(VISAO, v) } catch { /* sem armazenamento */ }
   }
-  const comprar = comprarLogo(g.passeios, g.hoje, g.regras)
+  // "Comprar logo" junta todas as listas da pessoa, cada uma com a sua antecedência.
+  const comprar = comprarLogo(g.todosPasseios, g.hoje, (p) => g.regrasDe(p.grupo_id))
+  const nomeLista = (id: string) => g.listas.find((l) => l.id === id)?.nome ?? ''
   const [chamar] = useState(() => !comprarJaChamou)
   useEffect(() => { if (comprar.length) comprarJaChamou = true }, [comprar.length])
   const meses = proximosPorMes(g.passeios, g.hoje)
@@ -35,6 +37,9 @@ export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia }: {
   return (
     <main className="app">
       <header className="topo">
+        <button type="button" className="seletor-lista" onClick={onListas} aria-label={`Lista aberta: ${g.grupo?.nome ?? ''}. Trocar de lista`}>
+          <span>{g.grupo?.nome}</span><Icone nome="seguir" tamanho={16} espessura={2.6} />
+        </button>
         <div className="topo-linha">
           <h1 className="titulo">Próximos</h1>
           <span className="selo"><Icone nome={estacao} tamanho={16} />{ESTACOES[estacao].nome}</span>
@@ -55,10 +60,15 @@ export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia }: {
               <ul className="lista">
                 {comprar.map(({ passeio, ate, vencido }) => (
                   <li key={passeio.id}>
-                    <button type="button" className="linha-compra" onClick={() => onAbrir(passeio.id)}>
+                    <button type="button" className="linha-compra" onClick={() => {
+                      // Um passeio de outra lista abre aquela lista.
+                      if (passeio.grupo_id !== g.grupo?.id) g.trocarLista(passeio.grupo_id)
+                      onAbrir(passeio.id)
+                    }}>
                       <span className={vencido ? 'icone-quadrado aviso' : 'icone-quadrado'}><Icone nome="canhoto" tamanho={22} /></span>
                       <span className="linha-texto">
                         <strong>{passeio.nome}</strong>
+                        {passeio.grupo_id !== g.grupo?.id && <span className="nome-lista">{nomeLista(passeio.grupo_id)}</span>}
                         <span className={vencido ? 'vencido' : 'pequeno'}>
                           Comprar até {dataCurta(ate)} · {faltaTexto(ate, g.hoje)}
                         </span>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { EstadoGrupo } from '../data/useGrupo'
-import { friendlyError, mudarMeuNome, sairDoGrupo, salvarRegras } from '../data/api'
+import { friendlyError, mudarMeuNome, renomearLista, sairDoGrupo, salvarRegras } from '../data/api'
 import { supabase } from '../lib/supabase'
 import { readThemePref, saveThemePref, type ThemePref } from '../lib/theme'
 import { saveCoresEstacao } from '../lib/estacaoTema'
@@ -38,11 +38,12 @@ export default function Ajustes({ g, cores, onCores }: { g: EstadoGrupo; cores: 
   const [tema, setTema] = useState<ThemePref>(readThemePref)
   const [erro, setErro] = useState('')
   const [nome, setNome] = useState(g.eu?.nome ?? '')
+  const [nomeLista, setNomeLista] = useState(g.grupo?.nome ?? '')
   const [confirmarSair, setConfirmarSair] = useState(false)
   const regras = g.regras
   const codigo = g.grupo!.codigo
   const link = `${window.location.origin}/?convite=${codigo}`
-  const mensagem = `Vamos guardar nossos passeios juntos? Entra pelo link: ${link} (código ${codigo})`
+  const mensagem = `Vamos guardar nossos passeios juntos? Entra na lista "${g.grupo!.nome}" pelo link: ${link} (código ${codigo})`
 
   async function guardar(r: Regras) {
     setErro('')
@@ -61,6 +62,16 @@ export default function Ajustes({ g, cores, onCores }: { g: EstadoGrupo; cores: 
     if (!g.eu || !nome.trim() || nome.trim() === g.eu.nome) return
     try {
       await mudarMeuNome(g.eu.id, nome.trim())
+      await g.reload()
+    } catch (e) {
+      setErro(friendlyError(e))
+    }
+  }
+
+  async function salvarNomeLista() {
+    if (!g.grupo || !nomeLista.trim() || nomeLista.trim() === g.grupo.nome) return setNomeLista(g.grupo?.nome ?? '')
+    try {
+      await renomearLista(g.grupo.id, nomeLista.trim())
       await g.reload()
     } catch (e) {
       setErro(friendlyError(e))
@@ -89,6 +100,11 @@ export default function Ajustes({ g, cores, onCores }: { g: EstadoGrupo; cores: 
       <header className="topo"><h1 className="titulo">Ajustes</h1></header>
       {erro && <p className="erro" role="alert">{erro}</p>}
 
+      <label className="campo" style={{ marginTop: 8 }}>
+        <span>Nome da lista</span>
+        <input className="entrada" value={nomeLista} maxLength={60} onChange={(e) => setNomeLista(e.target.value)} onBlur={salvarNomeLista} />
+      </label>
+
       <h2 className="secao">Quem usa</h2>
       <section className="cartao" style={{ padding: '4px 16px' }}>
         {g.membros.map((m) => (
@@ -104,7 +120,7 @@ export default function Ajustes({ g, cores, onCores }: { g: EstadoGrupo; cores: 
         </div>
       </section>
       <label className="campo" style={{ marginTop: 12 }}>
-        <span>Seu nome</span>
+        <span>Seu nome nesta lista</span>
         <input className="entrada" value={nome} maxLength={40} onChange={(e) => setNome(e.target.value)} onBlur={salvarNome} />
       </label>
 

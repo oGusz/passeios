@@ -24,7 +24,10 @@ function Grupo({ userId, nomeSugerido }: { userId: string; nomeSugerido: string 
   const g = useGrupo(userId)
   if (g.loading) return <Carregando />
   if (g.error && !g.grupo) return <SemConexao onRetry={() => void g.reload()} />
-  if (!g.eu || !g.grupo) return <Comecar nomeSugerido={nomeSugerido} onPronto={g.reload} />
+  if (!g.eu || !g.grupo) {
+    const convite = new URLSearchParams(window.location.search).get('convite') ?? ''
+    return <Comecar nomeSugerido={nomeSugerido} codigoInicial={convite} onPronto={async (gid) => { g.trocarLista(gid); await g.reload() }} />
+  }
   return <Principal g={g} />
 }
 

@@ -244,6 +244,21 @@ select.entrada { appearance: auto; }
 .separador { display: flex; align-items: center; gap: 10px; color: var(--apagado); font-size: 14px; margin: 18px 0; }
 .separador::before, .separador::after { content: ''; flex: 1; border-top: 1px solid var(--linha); }
 
+/* ---------- Várias listas ---------- */
+.seletor-lista { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 44px; margin: -10px 0 -14px; padding: 0; border: 0; background: transparent; color: var(--principal); font-weight: 700; font-size: 15px; }
+.seletor-lista span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seletor-lista svg { flex: none; transform: rotate(90deg); }
+.nome-lista { font-size: 13px; font-weight: 700; color: var(--principal); }
+.folha-fundo { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: rgb(0 0 0 / 0.4); animation: vt-aparece 0.2s ease both; }
+.folha { width: 100%; max-width: 480px; max-height: 85dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 8px 20px calc(22px + env(safe-area-inset-bottom)); background: var(--fundo); border-radius: 22px 22px 0 0; animation: sobe 0.26s var(--sai-rapido) both; }
+@keyframes sobe { from { transform: translateY(100%); } }
+.folha-alca { align-self: center; width: 40px; height: 5px; margin: 4px 0 2px; border-radius: 3px; background: var(--linha); }
+.folha h2 { margin: 0; font-size: 20px; }
+.opcao-lista { width: 100%; min-height: 62px; display: flex; align-items: center; gap: 12px; padding: 10px 16px; text-align: left; color: var(--tinta); background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; transition: transform 0.12s ease; }
+.opcao-lista:active { transform: scale(0.97); }
+.opcao-lista[aria-current='true'] { border-color: var(--principal); box-shadow: 0 0 0 1px var(--principal); }
+.opcao-lista svg { flex: none; margin-left: auto; color: var(--principal); }
+
 /* ---------- Movimento ---------- */
 :root { --sai-rapido: cubic-bezier(0.2, 0.8, 0.2, 1); --vai-e-volta: cubic-bezier(0.4, 0, 0.6, 1); }
 
