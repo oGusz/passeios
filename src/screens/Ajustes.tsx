@@ -70,7 +70,7 @@ export default function Ajustes({ g, cores, onCores }: { g: EstadoGrupo; cores: 
   async function sair() {
     if (!confirmarSair) return setConfirmarSair(true)
     try {
-      await sairDoGrupo()
+      await sairDoGrupo(g.grupo!.id)
       await g.reload()
     } catch (e) {
       setErro(friendlyError(e))

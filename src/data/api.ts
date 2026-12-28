@@ -1,9 +1,10 @@
 import { supabase } from '../lib/supabase'
 import { oauthRedirectUrl } from '../lib/oauth'
+import { paraSalvar } from '../domain/salvar'
 import type { Passeio, Regras } from '../domain/types'
 
 const MENSAGENS: Record<string, string> = {
-  ja_tem_grupo: 'Você já faz parte de um grupo.',
+  pa_grupos_nome_check: 'Dê um nome para a lista (até 60 letras).',
   codigo_invalido: 'Código não encontrado. Confira e tente de novo.',
   nao_autenticado: 'Sua sessão expirou. Entre de novo.',
   'Invalid login credentials': 'E-mail ou senha incorretos.',
@@ -43,15 +44,19 @@ export async function entrarNoGrupo(codigo: string, seuNome: string): Promise<st
   return check(await supabase.rpc('pa_entrar_grupo', { p_codigo: codigo, p_seu_nome: seuNome })) as string
 }
 
-export async function sairDoGrupo(): Promise<void> {
-  check(await supabase.rpc('pa_sair_grupo'))
+export async function sairDoGrupo(grupoId: string): Promise<void> {
+  check(await supabase.rpc('pa_sair_grupo', { p_grupo: grupoId }))
+}
+
+export async function renomearLista(grupoId: string, nome: string): Promise<void> {
+  check(await supabase.from('pa_grupos').update({ nome }).eq('id', grupoId))
 }
 
 export type CamposPasseio = Omit<Passeio, 'id' | 'created_at' | 'comprado_em'>
 
 export async function salvarPasseio(campos: CamposPasseio, id?: string): Promise<Passeio> {
   const q = id
-    ? supabase.from('pa_passeios').update(campos).eq('id', id)
+    ? supabase.from('pa_passeios').update(paraSalvar(campos, id)).eq('id', id)
     : supabase.from('pa_passeios').insert(campos)
   return check(await q.select().single()) as Passeio
 }
