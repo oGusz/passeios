@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env*.local
+.env.production
+
+# Logs
+npm-debug.log*
+*.log
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Pastas locais do Superpowers (planos em andamento e rascunhos)
+.superpowers/
+
+# Apenas a pasta local do Supabase CLI (supabase/migrations/ precisa ser versionada)
+/supabase/.temp/
+/supabase/.branches/
