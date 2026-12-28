@@ -16,6 +16,23 @@ function montar() {
   return { nav, voltarDoCelular: () => historico.go(-1), topo: () => topo }
 }
 
+describe('direção de cada troca', () => {
+  it('abrir vai para a frente, salvar um novo troca, voltar do celular volta', () => {
+    const entradas: unknown[] = [null]
+    let i = 0
+    const direcoes: string[] = []
+    const historico = {
+      pushState(e: unknown) { entradas.splice(i + 1); entradas.push(e); i++ },
+      go(n: number) { i += n; nav.aoVoltar(entradas[i]) },
+    }
+    const nav = criarNavegacao<Tela>(historico, (_t, d) => { direcoes.push(d) })
+    nav.abrir({ tipo: 'form' })
+    nav.trocar({ tipo: 'detalhe', id: 'b' })
+    historico.go(-1)
+    expect(direcoes).toEqual(['frente', 'troca', 'volta'])
+  })
+})
+
 describe('voltar entre as telas', () => {
   it('o voltar do celular na edição volta para o passeio, não para a lista', () => {
     const t = montar()

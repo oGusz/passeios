@@ -7,14 +7,16 @@ export interface Historico {
  * Telas abertas por cima das abas, uma entrada no histórico por tela,
  * para o "voltar" do celular fechar só a de cima.
  */
-export function criarNavegacao<T>(historico: Historico, aoMudar: (topo: T | null) => void) {
+export type DirecaoNav = 'frente' | 'volta' | 'troca'
+
+export function criarNavegacao<T>(historico: Historico, aoMudar: (topo: T | null, direcao: DirecaoNav) => void) {
   const pilha: T[] = []
-  const avisar = () => aoMudar(pilha.length ? pilha[pilha.length - 1] : null)
+  const avisar = (direcao: DirecaoNav) => aoMudar(pilha.length ? pilha[pilha.length - 1] : null, direcao)
 
   function abrir(tela: T) {
     pilha.push(tela)
     historico.pushState({ passeios: pilha.length }, '')
-    avisar()
+    avisar('frente')
   }
 
   return {
@@ -23,7 +25,7 @@ export function criarNavegacao<T>(historico: Historico, aoMudar: (topo: T | null
     trocar(tela: T) {
       if (!pilha.length) return abrir(tela)
       pilha[pilha.length - 1] = tela
-      avisar()
+      avisar('troca')
     },
     voltar(n = 1) {
       const k = Math.min(n, pilha.length)
@@ -33,7 +35,7 @@ export function criarNavegacao<T>(historico: Historico, aoMudar: (topo: T | null
     aoVoltar(estado: unknown) {
       const nivel = typeof estado === 'object' && estado && 'passeios' in estado ? Number((estado as { passeios: unknown }).passeios) || 0 : 0
       pilha.length = Math.min(nivel, pilha.length)
-      avisar()
+      avisar('volta')
     },
   }
 }
