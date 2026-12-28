@@ -193,7 +193,7 @@ export default function Detalhe({ g, p, onFechar, onEditar }: { g: EstadoGrupo; 
           {ate && !p.comprado_em && (
             <a className="botao leve" href={linkAgenda(eventoCompra(p, ate))} target="_blank" rel="noopener noreferrer"><Icone nome="agenda" />Adicionar lembrete de compra ({diaMes(ate)})</a>
           )}
-          <p className="pequeno" style={{ textAlign: 'center', margin: 0 }}>Abre o Google Agenda com o evento pronto. O Google avisa no celular.</p>
+          <p className="pequeno" style={{ textAlign: 'center', margin: 0 }}>Abre o Google Agenda com o evento pronto. Confira se a notificação está ligada antes de salvar.</p>
         </div>
       )}
     </main>

@@ -43,7 +43,7 @@ export interface ItemComprar {
 }
 
 /** Último dia em que o passeio ainda está por vir. */
-export function fimDoPasseio(p: Passeio): string | null {
+export function fimDoPasseio(p: Pick<Passeio, 'quando' | 'data' | 'data_fim'>): string | null {
   if (!p.data) return null
   if (p.data_fim) return p.data_fim
   if (p.quando === 'mes') return addDays(addMonths(p.data, 1), -1)

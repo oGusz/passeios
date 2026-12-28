@@ -10,6 +10,12 @@ describe('ler valor digitado', () => {
     expect(parseValor('60,5')).toBe(60.5)
     expect(parseValor(' 2400 ')).toBe(2400)
   })
+  it('aceita centavos com ponto, como o teclado de alguns celulares', () => {
+    expect(parseValor('199.90')).toBe(199.9)
+    expect(parseValor('12.5')).toBe(12.5)
+    expect(parseValor('1234.56')).toBe(1234.56)
+    expect(parseValor('1.500')).toBe(1500)
+  })
   it('vazio, texto, zero ou negativo viram "sem valor"', () => {
     expect([parseValor(''), parseValor('abc'), parseValor('0'), parseValor('-5')]).toEqual([null, null, null, null])
   })

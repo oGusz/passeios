@@ -1,8 +1,13 @@
 import type { Passeio } from './types'
 
-/** Lê "199", "1.234,50", "R$ 9.800". Vazio, texto, zero ou negativo: null. */
+/** Lê "199", "1.234,50", "R$ 9.800" e "199.90". Vazio, texto, zero ou negativo: null. */
 export function parseValor(text: string): number | null {
   const clean = text.replace(/R\$/i, '').replace(/\s/g, '')
+  // Ponto seguido de 1 ou 2 dígitos são centavos ("199.90"); seguido de 3, é milhar ("1.500").
+  if (/^\d+\.\d{1,2}$/.test(clean)) {
+    const n = Number(clean)
+    return Number.isFinite(n) && n > 0 ? n : null
+  }
   if (!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$/.test(clean)) return null
   const n = Number(clean.replace(/\./g, '').replace(',', '.'))
   return Number.isFinite(n) && n > 0 ? n : null

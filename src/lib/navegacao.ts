@@ -1,0 +1,39 @@
+export interface Historico {
+  pushState(estado: unknown, titulo: string): void
+  go(n: number): void
+}
+
+/**
+ * Telas abertas por cima das abas, uma entrada no histórico por tela,
+ * para o "voltar" do celular fechar só a de cima.
+ */
+export function criarNavegacao<T>(historico: Historico, aoMudar: (topo: T | null) => void) {
+  const pilha: T[] = []
+  const avisar = () => aoMudar(pilha.length ? pilha[pilha.length - 1] : null)
+
+  function abrir(tela: T) {
+    pilha.push(tela)
+    historico.pushState({ passeios: pilha.length }, '')
+    avisar()
+  }
+
+  return {
+    abrir,
+    /** Troca a tela de cima sem criar outra entrada (ex.: salvar um passeio novo mostra o passeio). */
+    trocar(tela: T) {
+      if (!pilha.length) return abrir(tela)
+      pilha[pilha.length - 1] = tela
+      avisar()
+    },
+    voltar(n = 1) {
+      const k = Math.min(n, pilha.length)
+      if (k > 0) historico.go(-k)
+    },
+    /** Chamado no popstate com o estado da entrada em que o navegador parou. */
+    aoVoltar(estado: unknown) {
+      const nivel = typeof estado === 'object' && estado && 'passeios' in estado ? Number((estado as { passeios: unknown }).passeios) || 0 : 0
+      pilha.length = Math.min(nivel, pilha.length)
+      avisar()
+    },
+  }
+}

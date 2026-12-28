@@ -4,6 +4,7 @@ import { apagarPasseio, friendlyError, salvarClima, salvarPasseio, type CamposPa
 import { buscarClima } from '../data/clima'
 import { linkMaps } from '../domain/agenda'
 import { foraDaEpoca, mesesPorExtenso, sugerirData } from '../domain/epoca'
+import { anoPadrao, jaPassou, moverPeriodo, precoInvalido } from '../domain/formulario'
 import { MESES, MESES_CURTOS, TIPOS } from '../domain/labels'
 import { parseValor } from '../domain/money'
 import type { Custo, Passeio, Quando, Tipo } from '../domain/types'
@@ -33,6 +34,8 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
   const [quando, setQuando] = useState<Quando>(p?.quando ?? 'sem_data')
   const [mes, setMes] = useState(p?.data ? Number(p.data.slice(5, 7)) : Number(g.hoje.slice(5, 7)))
   const [ano, setAno] = useState(p?.data ? Number(p.data.slice(0, 4)) : anoHoje)
+  // Num passeio novo, o ano acompanha o mês escolhido até alguém mexer nele.
+  const [anoEscolhido, setAnoEscolhido] = useState(p?.quando === 'mes')
   const [dia, setDia] = useState(p?.quando === 'dia' && p.data ? p.data : '')
   const [variosDias, setVariosDias] = useState(!!p?.data_fim)
   const [diaFim, setDiaFim] = useState(p?.data_fim ?? '')
@@ -64,6 +67,7 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
   const [ocupado, setOcupado] = useState(false)
   const [confirmarApagar, setConfirmarApagar] = useState(false)
   const [erro, setErro] = useState('')
+  const [confirmarPassado, setConfirmarPassado] = useState('')
 
   const dataAtual: string | null =
     quando === 'mes' ? `${ano}-${String(mes).padStart(2, '0')}-01` : quando === 'dia' && dia ? dia : null
@@ -80,9 +84,9 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
       setMes(Number(sugestao.slice(5, 7)))
       setAno(Number(sugestao.slice(0, 4)))
     } else {
-      setDia(sugestao)
-      setVariosDias(false)
-      setDiaFim('')
+      const novo = moverPeriodo(dia, variosDias ? diaFim : '', sugestao)
+      setDia(novo.dia)
+      setDiaFim(novo.diaFim)
     }
   }
 
@@ -98,6 +102,8 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
     if (!nome.trim()) return setErro('Dê um nome para o passeio.')
     if (quando === 'dia' && !dia) return setErro('Escolha o dia do passeio.')
     if (quando === 'dia' && variosDias && diaFim && diaFim < dia) return setErro('O último dia precisa ser depois do primeiro.')
+    const ilegivel = [...(blocos.has('valor') ? valores : []), ...(blocos.has('extra') ? extras : [])].find((l) => precoInvalido(l.valor))
+    if (ilegivel) return setErro(`Não entendi o preço “${ilegivel.valor.trim()}”. Escreva só o número, como 199 ou 199,90.`)
     const campos: CamposPasseio = {
       grupo_id: g.grupo!.id,
       nome: nome.trim(),
@@ -119,6 +125,13 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
       melhor_meses: blocos.has('epoca') ? [...melhores].sort((a, b) => a - b) : [],
       clima: blocos.has('local') && local.trim() === (p?.local ?? '') ? p?.clima ?? null : null,
       anotacao: blocos.has('nota') && anotacao.trim() ? anotacao.trim() : null,
+    }
+    // Um passeio que já acabou sai das listas; confirma antes de guardar assim.
+    const mudouData = !p || p.quando !== campos.quando || p.data !== campos.data || (p.data_fim ?? null) !== campos.data_fim
+    const chaveData = `${campos.quando}|${campos.data}|${campos.data_fim}`
+    if (mudouData && jaPassou(campos, g.hoje) && confirmarPassado !== chaveData) {
+      setConfirmarPassado(chaveData)
+      return setErro('Essa data já passou, e o passeio não vai aparecer nas listas. Confira o ano, ou toque em Salvar de novo para guardar assim mesmo.')
     }
     setOcupado(true)
     setErro('')
@@ -220,10 +233,14 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
           {quando === 'sem_data' && <p className="pequeno" style={{ margin: '8px 0 0' }}>Sem data, o passeio fica em “Algum dia” até vocês escolherem.</p>}
           {quando === 'mes' && (
             <div className="linha-custo" style={{ gridTemplateColumns: 'minmax(0, 1fr) 110px', marginTop: 10 }}>
-              <select className="entrada" aria-label="Mês" value={mes} onChange={(e) => setMes(Number(e.target.value))}>
+              <select className="entrada" aria-label="Mês" value={mes} onChange={(e) => {
+                const m = Number(e.target.value)
+                setMes(m)
+                if (!anoEscolhido) setAno(anoPadrao(m, g.hoje))
+              }}>
                 {MESES.map((m, i) => <option key={m} value={i + 1}>{m.charAt(0).toUpperCase() + m.slice(1)}</option>)}
               </select>
-              <select className="entrada" aria-label="Ano" value={ano} onChange={(e) => setAno(Number(e.target.value))}>
+              <select className="entrada" aria-label="Ano" value={ano} onChange={(e) => { setAno(Number(e.target.value)); setAnoEscolhido(true) }}>
                 {anos.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             </div>

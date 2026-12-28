@@ -113,7 +113,7 @@ export default function Ajustes({ g, cores, onCores }: { g: EstadoGrupo; cores: 
         <div className="linha-ajuste">
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '10px 0' }}>
             <strong>Google Agenda</strong>
-            <span className="pequeno">Em cada passeio, toque em “Adicionar lembrete de compra”. O Google avisa no celular.</span>
+            <span className="pequeno">Em cada passeio, toque em “Adicionar lembrete de compra”. Antes de salvar no Google Agenda, confira se a notificação está ligada.</span>
           </span>
         </div>
         {[['Notificação do app', 'Em breve'], ['E-mail', 'Em breve'], ['WhatsApp', 'Em breve: cada mensagem tem custo']].map(([t, s]) => (
