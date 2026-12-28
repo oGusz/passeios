@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { EstadoGrupo } from '../data/useGrupo'
 import { readCoresEstacao, applyEstacao } from '../lib/estacaoTema'
 import { criarNavegacao } from '../lib/navegacao'
+import { comTransicao } from '../lib/transicao'
 import Abas, { type Aba } from '../components/Abas'
 import Proximos from './Proximos'
 import AlgumDia from './AlgumDia'
@@ -16,7 +17,8 @@ export default function Principal({ g }: { g: EstadoGrupo }) {
   const [sobre, setSobre] = useState<Sobre>(null)
   const [cores, setCores] = useState(readCoresEstacao)
   const [estacao, setEstacao] = useState(() => applyEstacao(readCoresEstacao(), g.hoje))
-  const nav = useMemo(() => criarNavegacao<Exclude<Sobre, null>>(window.history, (t) => { setSobre(t); window.scrollTo(0, 0) }), [])
+  const nav = useMemo(() => criarNavegacao<Exclude<Sobre, null>>(window.history, (t, d) =>
+    comTransicao(d, () => { setSobre(t); window.scrollTo(0, 0) })), [])
 
   useEffect(() => setEstacao(applyEstacao(cores, g.hoje)), [cores, g.hoje])
 
@@ -45,7 +47,7 @@ export default function Principal({ g }: { g: EstadoGrupo }) {
       {aba === 'proximos' && <Proximos g={g} estacao={estacao} onAbrir={(id) => nav.abrir({ tipo: 'detalhe', id })} onNovo={() => nav.abrir({ tipo: 'form' })} onAlgumDia={() => setAba('algum')} />}
       {aba === 'algum' && <AlgumDia g={g} onAbrir={(id) => nav.abrir({ tipo: 'detalhe', id })} onNovo={() => nav.abrir({ tipo: 'form' })} />}
       {aba === 'ajustes' && <Ajustes g={g} cores={cores} onCores={setCores} />}
-      <Abas aba={aba} onTrocar={(a) => { setAba(a); window.scrollTo(0, 0) }} />
+      <Abas aba={aba} onTrocar={(a) => { if (a !== aba) comTransicao('aba', () => { setAba(a); window.scrollTo(0, 0) }) }} />
     </>
   )
 }

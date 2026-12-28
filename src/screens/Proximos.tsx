@@ -7,6 +7,7 @@ import { dataCurta } from '../domain/labels'
 import { formatBRL, resumoValor } from '../domain/money'
 import Canhoto from '../components/Canhoto'
 import Icone from '../components/Icone'
+import { comTransicao } from '../lib/transicao'
 import Calendario from './Calendario'
 
 const VISAO = 'passeios-visao'
@@ -19,7 +20,7 @@ export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia }: {
 }) {
   const [visao, setVisao] = useState(lerVisao)
   const trocar = (v: 'lista' | 'calendario') => {
-    setVisao(v)
+    if (v !== visao) comTransicao('troca', () => setVisao(v))
     try { localStorage.setItem(VISAO, v) } catch { /* sem armazenamento */ }
   }
   const comprar = comprarLogo(g.passeios, g.hoje, g.regras)

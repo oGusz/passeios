@@ -5,6 +5,7 @@ import { dataPorExtenso, diaPorExtenso, tipoNome, tituloMes } from '../domain/la
 import { mesesCurtos } from '../domain/epoca'
 import { formatBRL, resumoValor } from '../domain/money'
 import Icone from '../components/Icone'
+import { comTransicao } from '../lib/transicao'
 
 export default function Calendario({ g, onAbrir }: { g: EstadoGrupo; onAbrir: (id: string) => void }) {
   const [ano, setAno] = useState(Number(g.hoje.slice(0, 4)))
@@ -17,9 +18,11 @@ export default function Calendario({ g, onAbrir }: { g: EstadoGrupo; onAbrir: (i
     const m = mes - 1 + n
     const a = ano + Math.floor(m / 12)
     const novo = ((m % 12) + 12) % 12 + 1
-    setAno(a)
-    setMes(novo)
-    setDia(`${a}-${String(novo).padStart(2, '0')}-01`)
+    comTransicao(n > 0 ? 'proximo' : 'anterior', () => {
+      setAno(a)
+      setMes(novo)
+      setDia(`${a}-${String(novo).padStart(2, '0')}-01`)
+    })
   }
 
   const doDia = marcas.dias[dia]

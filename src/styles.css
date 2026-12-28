@@ -232,6 +232,47 @@ select.entrada { appearance: auto; }
 .separador { display: flex; align-items: center; gap: 10px; color: var(--apagado); font-size: 14px; margin: 18px 0; }
 .separador::before, .separador::after { content: ''; flex: 1; border-top: 1px solid var(--linha); }
 
+/* ---------- Movimento ---------- */
+:root { --sai-rapido: cubic-bezier(0.2, 0.8, 0.2, 1); --vai-e-volta: cubic-bezier(0.4, 0, 0.6, 1); }
+
+/* Toque: o que dá para apertar afunda um pouco. */
+.canhoto, .botao, .botao-pequeno, .botao-mais, .chip-opcao, .fab, .segmentos button, .abas button, .icone-botao, .cal-dia, .caixa-compra button, .faixa-epoca button {
+  transition: transform 0.12s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+:is(.canhoto, .botao, .botao-pequeno, .botao-mais, .chip-opcao, .fab, .segmentos button, .abas button, .icone-botao, .cal-dia, .caixa-compra button, .faixa-epoca button):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Trocas de tela (View Transitions). A barra de abas fica parada. */
+.abas { view-transition-name: abas; }
+html[data-transicao='proximo'] .calendario, html[data-transicao='anterior'] .calendario { view-transition-name: calendario; }
+
+@keyframes vt-entra-direita { from { transform: translateX(100%); } }
+@keyframes vt-sai-direita { to { transform: translateX(100%); } }
+@keyframes vt-recua { to { transform: translateX(-22%); opacity: 0.5; } }
+@keyframes vt-volta-do-recuo { from { transform: translateX(-22%); opacity: 0.5; } }
+@keyframes vt-some { to { opacity: 0; } }
+@keyframes vt-aparece { from { opacity: 0; } }
+@keyframes vt-sai-esquerda { to { transform: translateX(-28%); opacity: 0; } }
+@keyframes vt-entra-pela-direita { from { transform: translateX(28%); opacity: 0; } }
+@keyframes vt-sai-para-direita { to { transform: translateX(28%); opacity: 0; } }
+@keyframes vt-entra-pela-esquerda { from { transform: translateX(-28%); opacity: 0; } }
+
+html[data-transicao='frente']::view-transition-old(root) { animation: vt-recua 0.28s var(--sai-rapido) both; }
+html[data-transicao='frente']::view-transition-new(root) { animation: vt-entra-direita 0.28s var(--sai-rapido) both; box-shadow: -8px 0 24px rgb(0 0 0 / 0.12); }
+html[data-transicao='volta']::view-transition-old(root) { animation: vt-sai-direita 0.26s var(--vai-e-volta) both; z-index: 1; box-shadow: -8px 0 24px rgb(0 0 0 / 0.12); }
+html[data-transicao='volta']::view-transition-new(root) { animation: vt-volta-do-recuo 0.26s var(--vai-e-volta) both; }
+html:is([data-transicao='troca'], [data-transicao='aba'])::view-transition-old(root) { animation: vt-some 0.15s ease both; }
+html:is([data-transicao='troca'], [data-transicao='aba'])::view-transition-new(root) { animation: vt-aparece 0.2s ease both; }
+html:is([data-transicao='proximo'], [data-transicao='anterior'])::view-transition-old(root) { animation: vt-some 0.15s ease both; }
+html:is([data-transicao='proximo'], [data-transicao='anterior'])::view-transition-new(root) { animation: vt-aparece 0.15s ease both; }
+html[data-transicao='proximo']::view-transition-old(calendario) { animation: vt-sai-esquerda 0.22s var(--sai-rapido) both; }
+html[data-transicao='proximo']::view-transition-new(calendario) { animation: vt-entra-pela-direita 0.22s var(--sai-rapido) both; }
+html[data-transicao='anterior']::view-transition-old(calendario) { animation: vt-sai-para-direita 0.22s var(--sai-rapido) both; }
+html[data-transicao='anterior']::view-transition-new(calendario) { animation: vt-entra-pela-esquerda 0.22s var(--sai-rapido) both; }
+::view-transition-group(calendario) { overflow: hidden; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
