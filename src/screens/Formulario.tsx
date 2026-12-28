@@ -9,6 +9,7 @@ import { MESES, MESES_CURTOS, TIPOS } from '../domain/labels'
 import { parseValor } from '../domain/money'
 import type { Custo, Passeio, Quando, Tipo } from '../domain/types'
 import Icone from '../components/Icone'
+import CampoData from '../components/CampoData'
 import { movimentoReduzido } from '../lib/transicao'
 
 type Bloco = 'valor' | 'extra' | 'link' | 'local' | 'epoca' | 'nota'
@@ -265,16 +266,16 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
           )}
           {quando === 'dia' && (
             <div className="cartao-lista" style={{ marginTop: 10, gap: 8 }}>
-              <input className="entrada" type="date" aria-label="Dia do passeio" value={dia} onChange={(e) => setDia(e.target.value)} />
+              <CampoData rotulo="Dia do passeio" valor={dia} onMudar={setDia} />
               <label className="check">
                 <input type="checkbox" checked={variosDias} onChange={(e) => setVariosDias(e.target.checked)} />
                 Mais de um dia
               </label>
               {variosDias && (
-                <label className="campo">
-                  <span>Último dia</span>
-                  <input className="entrada" type="date" min={dia || undefined} value={diaFim} onChange={(e) => setDiaFim(e.target.value)} />
-                </label>
+                <div className="campo">
+                  <span aria-hidden="true">Último dia</span>
+                  <CampoData rotulo="Último dia" dica="Escolher o último dia" valor={diaFim} onMudar={setDiaFim} min={dia || undefined} />
+                </div>
               )}
             </div>
           )}

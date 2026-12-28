@@ -74,3 +74,8 @@ export function mesPorExtenso(iso: string): string {
   const { y, m } = partes(iso)
   return `Em ${MESES[m - 1]} de ${y}`
 }
+
+/** O que o campo de data mostra: a data por extenso, ou a dica quando está vazio. */
+export function textoCampoData(iso: string, dica: string): { texto: string; vazio: boolean } {
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? { texto: dataPorExtenso(iso), vazio: false } : { texto: dica, vazio: true }
+}

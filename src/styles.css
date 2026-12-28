@@ -223,6 +223,15 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .bolinhas span { width: 14px; height: 14px; border-radius: 50%; }
 .codigo { font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: 3px; }
 select.entrada { appearance: auto; }
+/* Campo de data: o texto é nosso; o seletor do celular fica por cima, invisível. */
+.campo-data { position: relative; min-height: 50px; border-radius: 12px; border: 1px solid var(--linha); background: var(--cartao); }
+.campo-data:focus-within { border-color: var(--principal); box-shadow: 0 0 0 1px var(--principal); }
+.campo-data-texto { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 16px; color: var(--tinta); }
+.campo-data-texto svg { color: var(--principal); flex: none; }
+.campo-data-vazio .campo-data-texto { color: var(--apagado); }
+.campo-data input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.campo-data input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+.bloco .campo-data { background: var(--fundo); }
 
 /* ── Abas ── */
 .abas { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--cartao); border-top: 1px solid var(--linha); padding-bottom: env(safe-area-inset-bottom); }
