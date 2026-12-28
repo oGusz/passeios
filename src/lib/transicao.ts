@@ -8,7 +8,7 @@ export interface DocTransicao {
   startViewTransition?: (atualizar: () => void) => unknown
 }
 
-const movimentoReduzido = () =>
+export const movimentoReduzido = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**

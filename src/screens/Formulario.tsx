@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import type { EstadoGrupo } from '../data/useGrupo'
 import { apagarPasseio, friendlyError, salvarClima, salvarPasseio, type CamposPasseio } from '../data/api'
 import { buscarClima } from '../data/clima'
@@ -9,6 +9,7 @@ import { MESES, MESES_CURTOS, TIPOS } from '../domain/labels'
 import { parseValor } from '../domain/money'
 import type { Custo, Passeio, Quando, Tipo } from '../domain/types'
 import Icone from '../components/Icone'
+import { movimentoReduzido } from '../lib/transicao'
 
 type Bloco = 'valor' | 'extra' | 'link' | 'local' | 'epoca' | 'nota'
 interface Linha { nome: string; valor: string; por: 'pessoa' | 'grupo' }
@@ -64,6 +65,10 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
     if (p?.anotacao) b.add('nota')
     return b
   })
+  // Só anima o que for aberto ou acrescentado depois que a tela abriu.
+  const [novos, setNovos] = useState<Set<Bloco>>(() => new Set())
+  const [saindo, setSaindo] = useState<Set<Bloco>>(() => new Set())
+  const inicio = useRef({ valores: valores.length, extras: extras.length, links: links.length })
   const [ocupado, setOcupado] = useState(false)
   const [confirmarApagar, setConfirmarApagar] = useState(false)
   const [erro, setErro] = useState('')
@@ -74,8 +79,21 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
   const fora = foraDaEpoca({ quando, data: dataAtual, melhor_meses: melhores })
   const sugestao = fora ? sugerirData({ quando, data: dataAtual, melhor_meses: melhores }, g.hoje) : null
 
-  const abrir = (b: Bloco) => setBlocos((s) => new Set(s).add(b))
-  const fechar = (b: Bloco) => setBlocos((s) => { const n = new Set(s); n.delete(b); return n })
+  const sem = (s: Set<Bloco>, b: Bloco) => { const n = new Set(s); n.delete(b); return n }
+  const abrir = (b: Bloco) => {
+    setBlocos((s) => new Set(s).add(b))
+    setNovos((s) => new Set(s).add(b))
+    setSaindo((s) => sem(s, b))
+  }
+  // O bloco sai dos dados na hora; fica na tela só o tempo de recolher.
+  const fechar = (b: Bloco) => {
+    setBlocos((s) => sem(s, b))
+    if (movimentoReduzido()) return
+    setSaindo((s) => new Set(s).add(b))
+    window.setTimeout(() => setSaindo((s) => sem(s, b)), 180)
+  }
+  const naTela = (b: Bloco) => blocos.has(b) || saindo.has(b)
+  const classeBloco = (b: Bloco) => `bloco${saindo.has(b) ? ' saindo' : novos.has(b) ? ' novo' : ''}`
   const anos = Array.from(new Set([ano, anoHoje, anoHoje + 1, anoHoje + 2, anoHoje + 3])).sort()
 
   function aplicarSugestao() {
@@ -172,10 +190,10 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
     </div>
   )
 
-  const linhasCusto = (linhas: Linha[], set: (l: Linha[]) => void, rotulo: string, exemplo: string) => (
+  const linhasCusto = (linhas: Linha[], set: (l: Linha[]) => void, rotulo: string, exemplo: string, jaTinha: number) => (
     <>
       {linhas.map((l, i) => (
-        <div key={i} className="cartao-lista" style={{ gap: 6 }}>
+        <div key={i} className={`cartao-lista${i >= jaTinha ? ' linha-nova' : ''}`} style={{ gap: 6 }}>
           <div className="linha-custo">
             <input className="entrada" aria-label={`${rotulo} ${i + 1}: o que é`} placeholder={exemplo} value={l.nome}
               onChange={(e) => set(linhas.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))} />
@@ -262,10 +280,10 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
           )}
         </fieldset>
 
-        {blocos.has('valor') && (
-          <section className="bloco">
+        {naTela('valor') && (
+          <section className={classeBloco('valor')}>
             {topoBloco('valor')}
-            {linhasCusto(valores, setValores, 'Valor', 'Pacote, passagem, ingresso…')}
+            {linhasCusto(valores, setValores, 'Valor', 'Pacote, passagem, ingresso…', inicio.current.valores)}
             <label className="campo">
               <span style={{ fontWeight: 600 }}>Inclui <span className="pequeno" style={{ fontWeight: 500 }}>(separe com vírgula)</span></span>
               <input className="entrada" placeholder="transporte, monitor" value={inclui} onChange={(e) => setInclui(e.target.value)} />
@@ -281,18 +299,18 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
           </section>
         )}
 
-        {blocos.has('extra') && (
-          <section className="bloco">
+        {naTela('extra') && (
+          <section className={classeBloco('extra')}>
             {topoBloco('extra')}
-            {linhasCusto(extras, setExtras, 'Não incluso', 'Almoço, passeio de escuna…')}
+            {linhasCusto(extras, setExtras, 'Não incluso', 'Almoço, passeio de escuna…', inicio.current.extras)}
           </section>
         )}
 
-        {blocos.has('link') && (
-          <section className="bloco">
+        {naTela('link') && (
+          <section className={classeBloco('link')}>
             {topoBloco('link')}
             {links.map((l, i) => (
-              <div key={i} className="cartao-lista" style={{ gap: 6 }}>
+              <div key={i} className={`cartao-lista${i >= inicio.current.links ? ' linha-nova' : ''}`} style={{ gap: 6 }}>
                 <input className="entrada" type="url" inputMode="url" aria-label={`Link ${i + 1}: endereço`} placeholder="Cole o link do vídeo ou do site" value={l.url}
                   onChange={(e) => setLinks(links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} />
                 <input className="entrada" aria-label={`Link ${i + 1}: nome`} placeholder="Nome do link (opcional)" value={l.titulo}
@@ -303,8 +321,8 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
           </section>
         )}
 
-        {blocos.has('local') && (
-          <section className="bloco">
+        {naTela('local') && (
+          <section className={classeBloco('local')}>
             {topoBloco('local')}
             <div style={{ display: 'flex', gap: 8 }}>
               <input className="entrada" aria-label="Cidade ou endereço" placeholder="Ex.: Holambra, SP" maxLength={120} value={local} onChange={(e) => setLocal(e.target.value)} />
@@ -314,8 +332,8 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
           </section>
         )}
 
-        {blocos.has('epoca') && (
-          <section className="bloco">
+        {naTela('epoca') && (
+          <section className={classeBloco('epoca')}>
             {topoBloco('epoca')}
             <p className="pequeno" style={{ margin: 0 }}>Toque nos meses em que o lugar fica melhor.</p>
             <div className="meses">
@@ -347,8 +365,8 @@ export default function Formulario({ g, passeio, onFechar, onApagado, onSalvo }:
           </section>
         )}
 
-        {blocos.has('nota') && (
-          <section className="bloco">
+        {naTela('nota') && (
+          <section className={classeBloco('nota')}>
             {topoBloco('nota')}
             <textarea className="entrada" aria-label="Anotação" maxLength={2000} placeholder="Horário de saída, o que levar…" value={anotacao} onChange={(e) => setAnotacao(e.target.value)} />
           </section>

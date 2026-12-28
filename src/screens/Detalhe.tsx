@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { EstadoGrupo } from '../data/useGrupo'
 import { friendlyError, marcarComprado, mudarData, salvarClima } from '../data/api'
 import { buscarClima } from '../data/clima'
 import { antecedencia, antecedenciaTexto, compraAte, faltaTexto } from '../domain/aviso'
 import { eventoCompra, eventoPasseio, linkAgenda, linkMaps } from '../domain/agenda'
 import { nivelChuva, textoClima } from '../domain/clima'
+import { acabouDeComprar } from '../domain/compra'
 import { addDays, diffDays } from '../domain/dates'
 import { foraDaEpoca, mesDoPasseio, mesesPorExtenso, sugerirData } from '../domain/epoca'
 import { dataAviso, dataPorExtenso, diaMes, MESES, MESES_CURTOS, mesPorExtenso, periodo, tipoNome } from '../domain/labels'
@@ -26,6 +27,16 @@ function dominio(url: string): string {
 export default function Detalhe({ g, p, onFechar, onEditar }: { g: EstadoGrupo; p: Passeio; onFechar: () => void; onEditar: () => void }) {
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState('')
+  // O carimbo só bate quando o passeio é marcado como comprado com a tela aberta.
+  const compraAntes = useRef<string | null | undefined>(undefined)
+  const [carimbando, setCarimbando] = useState(false)
+  useEffect(() => {
+    if (acabouDeComprar(compraAntes.current, p.comprado_em)) {
+      setCarimbando(true)
+      try { navigator.vibrate?.(35) } catch { /* sem vibração */ }
+    } else if (!p.comprado_em) setCarimbando(false)
+    compraAntes.current = p.comprado_em
+  }, [p.comprado_em])
   const r = resumoValor(p)
   const ate = compraAte(p, g.regras)
   const ant = antecedencia(r.total, p.internacional, g.regras)
@@ -77,9 +88,11 @@ export default function Detalhe({ g, p, onFechar, onEditar }: { g: EstadoGrupo; 
       {erro && <p className="erro" role="alert">{erro}</p>}
 
       {p.comprado_em ? (
-        <div className="comprado" role="status">
-          <Icone nome="ok" espessura={2.4} />
-          <span>Comprado em {diaMes(p.comprado_em.slice(0, 10))}</span>
+        <div className={`comprado${carimbando ? ' carimbando' : ''}`} role="status">
+          <span className="furo-lado esq" aria-hidden="true" />
+          <span className="furo-lado dir" aria-hidden="true" />
+          <span className="carimbo" aria-hidden="true"><Icone nome="ok" tamanho={18} espessura={2.6} />Comprado</span>
+          <span className="comprado-quando"><span className="so-leitor">Comprado </span>em {diaMes(p.comprado_em.slice(0, 10))}</span>
           <button type="button" disabled={ocupado} onClick={() => agir(() => marcarComprado(p.id, false))}>Desfazer</button>
         </div>
       ) : ate && ant ? (

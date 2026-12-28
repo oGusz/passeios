@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { EstadoGrupo } from '../data/useGrupo'
 import { comprarLogo, faltaTexto } from '../domain/aviso'
 import { ESTACOES, type Estacao } from '../domain/estacao'
@@ -15,6 +15,9 @@ function lerVisao(): 'lista' | 'calendario' {
   try { return localStorage.getItem(VISAO) === 'calendario' ? 'calendario' : 'lista' } catch { return 'lista' }
 }
 
+// "Comprar logo" chama atenção só na primeira vez que aparece desde que o app abriu.
+let comprarJaChamou = false
+
 export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia }: {
   g: EstadoGrupo; estacao: Estacao; onAbrir: (id: string) => void; onNovo: () => void; onAlgumDia: () => void
 }) {
@@ -24,6 +27,8 @@ export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia }: {
     try { localStorage.setItem(VISAO, v) } catch { /* sem armazenamento */ }
   }
   const comprar = comprarLogo(g.passeios, g.hoje, g.regras)
+  const [chamar] = useState(() => !comprarJaChamou)
+  useEffect(() => { if (comprar.length) comprarJaChamou = true }, [comprar.length])
   const meses = proximosPorMes(g.passeios, g.hoje)
   const semData = algumDia(g.passeios).length
 
@@ -45,7 +50,7 @@ export default function Proximos({ g, estacao, onAbrir, onNovo, onAlgumDia }: {
       ) : (
         <>
           {comprar.length > 0 && (
-            <section>
+            <section className={chamar ? 'chama' : undefined}>
               <h2 className="secao">Comprar logo</h2>
               <ul className="lista">
                 {comprar.map(({ passeio, ate, vencido }) => (

@@ -145,11 +145,14 @@ textarea.entrada { padding: 12px 14px; min-height: 96px; resize: vertical; }
 
 /* ── Detalhe ── */
 .caixa-compra { position: relative; overflow: hidden; margin-top: 18px; padding: 18px 20px; background: var(--principal); color: var(--sobre-principal); border-radius: 16px; display: flex; flex-direction: column; gap: 4px; }
-.caixa-compra .furo-lado { position: absolute; top: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--fundo); }
-.caixa-compra .furo-lado.esq { left: -10px; } .caixa-compra .furo-lado.dir { right: -10px; }
+.caixa-compra .furo-lado, .comprado .furo-lado { position: absolute; top: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--fundo); }
+.caixa-compra .furo-lado.esq, .comprado .furo-lado.esq { left: -10px; } .caixa-compra .furo-lado.dir, .comprado .furo-lado.dir { right: -10px; }
 .caixa-compra strong { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.05; }
 .caixa-compra button { align-self: flex-start; margin-top: 10px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--sobre-principal); background: transparent; color: var(--sobre-principal); font-weight: 700; }
-.comprado { margin-top: 18px; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--suave); color: var(--tinta); }
+.comprado { position: relative; overflow: hidden; margin-top: 18px; display: flex; align-items: center; gap: 12px; padding: 14px 18px 14px 22px; border-radius: 16px; background: var(--suave); color: var(--tinta); }
+.carimbo { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border: 2.5px solid var(--principal); border-radius: 8px; color: var(--principal); font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.2; transform: rotate(-7deg); }
+.comprado-quando { font-weight: 600; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .comprado button { margin-left: auto; min-height: 44px; border: 0; background: transparent; color: var(--principal); font-weight: 700; }
 .linha-valor { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .total { font-family: var(--display); font-weight: 800; font-size: 28px; }
@@ -242,6 +245,23 @@ select.entrada { appearance: auto; }
 :is(.canhoto, .botao, .botao-pequeno, .botao-mais, .chip-opcao, .fab, .segmentos button, .abas button, .icone-botao, .cal-dia, .caixa-compra button, .faixa-epoca button):active:not(:disabled) {
   transform: scale(0.97);
 }
+
+/* Blocos do formulário: abrem crescendo e recolhem ao remover. */
+:root { interpolate-size: allow-keywords; }
+@keyframes abre { from { opacity: 0; height: 0; padding-top: 0; padding-bottom: 0; transform: translateY(-6px); } }
+@keyframes recolhe { to { opacity: 0; height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; transform: translateY(-6px); } }
+.bloco.novo, .linha-nova { overflow: clip; animation: abre 0.22s var(--sai-rapido) both; }
+.bloco.saindo { overflow: clip; pointer-events: none; animation: recolhe 0.18s ease both; }
+
+/* O carimbo bate no canhoto quando o passeio é marcado como comprado. */
+@keyframes carimbo { 0% { opacity: 0; transform: rotate(-18deg) scale(1.9); } 65% { opacity: 1; transform: rotate(-6deg) scale(0.93); } 100% { opacity: 1; transform: rotate(-7deg) scale(1); } }
+@keyframes tranco { 0%, 55% { transform: none; } 72% { transform: translateY(2px) scale(0.995); } 100% { transform: none; } }
+.carimbando { animation: tranco 0.3s ease both; }
+.carimbando .carimbo { animation: carimbo 0.3s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+
+/* Avisos chamam atenção uma vez, quando aparecem. */
+@keyframes chama { 0% { transform: scale(0.97); } 60% { transform: scale(1.015); } 100% { transform: none; } }
+.caixa-compra, .faixa-epoca, .chama { animation: chama 0.3s var(--sai-rapido) 0.2s both; }
 
 /* Trocas de tela (View Transitions). A barra de abas fica parada. */
 .abas { view-transition-name: abas; }
