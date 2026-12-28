@@ -1,6 +1,6 @@
 export type ThemePref = 'auto' | 'light' | 'dark'
 
-const KEY = 'cogitare-tema'
+const KEY = 'passeios-tema'
 
 export function parseThemePref(value: string | null): ThemePref {
   return value === 'light' || value === 'dark' ? value : 'auto'
