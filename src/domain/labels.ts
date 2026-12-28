@@ -62,3 +62,15 @@ export function periodo(inicio: string, fim: string): string {
   if (a.y === b.y) return `${a.d} de ${MESES[a.m - 1]} a ${b.d} de ${MESES[b.m - 1]} de ${b.y}`
   return `${a.d} de ${MESES[a.m - 1]} de ${a.y} a ${b.d} de ${MESES[b.m - 1]} de ${b.y}`
 }
+
+/** "Sábado, 13 de março" */
+export function diaPorExtenso(iso: string): string {
+  const { m, d } = partes(iso)
+  return `${cap(DIAS[weekdayOf(iso)])}, ${d} de ${MESES[m - 1]}`
+}
+
+/** "Em março de 2027" */
+export function mesPorExtenso(iso: string): string {
+  const { y, m } = partes(iso)
+  return `Em ${MESES[m - 1]} de ${y}`
+}
