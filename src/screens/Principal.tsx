@@ -3,6 +3,7 @@ import type { EstadoGrupo } from '../data/useGrupo'
 import { readCoresEstacao, applyEstacao } from '../lib/estacaoTema'
 import { criarNavegacao } from '../lib/navegacao'
 import { comTransicao } from '../lib/transicao'
+import { veioDoGesto } from '../lib/gesto'
 import Abas, { type Aba } from '../components/Abas'
 import SeletorLista from '../components/SeletorLista'
 import Proximos from './Proximos'
@@ -32,17 +33,36 @@ export default function Principal({ g }: { g: EstadoGrupo }) {
     const folha = t?.tipo === 'listas' || atual.current?.tipo === 'listas'
     atual.current = t
     const mudar = () => { setSobre(t); if (!folha) window.scrollTo(0, 0) }
-    if (folha) mudar()
+    if (folha || d === 'instantanea') mudar()
     else comTransicao(d, mudar)
   }), [])
 
   useEffect(() => setEstacao(applyEstacao(cores, g.hoje)), [cores, g.hoje])
 
-  // O botão "voltar" do celular fecha só a tela de cima.
+  // O botão "voltar" do celular fecha só a tela de cima. Quando a volta vem do gesto de
+  // arrastar pela borda, o navegador já animou: o app só troca a tela, sem animar de novo.
   useEffect(() => {
-    const onPop = (e: PopStateEvent) => nav.aoVoltar(e.state)
+    let toqueNaBorda: number | null = null
+    const onToque = (e: TouchEvent) => {
+      const x = e.touches[0]?.clientX ?? -1
+      if (x >= 0 && (x < 30 || x > window.innerWidth - 30)) toqueNaBorda = performance.now()
+    }
+    const onPop = (e: PopStateEvent) => {
+      const gesto = veioDoGesto({
+        uaAnimou: (e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition,
+        pedidoPeloApp: nav.pediuVoltar(),
+        toqueNaBorda,
+        agora: performance.now(),
+      })
+      toqueNaBorda = null
+      nav.aoVoltar(e.state, !gesto)
+    }
+    window.addEventListener('touchstart', onToque, { passive: true })
     window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('touchstart', onToque)
+      window.removeEventListener('popstate', onPop)
+    }
   }, [nav])
 
   // Link de convite com o app já em uso: abre "Entrar numa lista" com o código.

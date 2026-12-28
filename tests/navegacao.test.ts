@@ -101,3 +101,24 @@ describe('toques rápidos no voltar', () => {
     }, 5))
   })
 })
+
+describe('voltar sem animação', () => {
+  it('quando o gesto do navegador já animou, a troca vem marcada para não animar', () => {
+    const entradas: unknown[] = [null]
+    let i = 0
+    const direcoes: string[] = []
+    const historico = { pushState(e: unknown) { entradas.splice(i + 1); entradas.push(e); i++ }, go() {} }
+    const nav = criarNavegacao<Tela>(historico, (_t, d) => { direcoes.push(d) })
+    nav.abrir({ tipo: 'detalhe', id: 'a' })
+    nav.aoVoltar(entradas[0], false)
+    expect(direcoes).toEqual(['frente', 'instantanea'])
+  })
+  it('sabe se a volta foi pedida pelo botão do app', () => {
+    const historico = { pushState() {}, go() {} }
+    const nav = criarNavegacao<Tela>(historico, () => {})
+    nav.abrir({ tipo: 'detalhe', id: 'a' })
+    expect(nav.pediuVoltar()).toBe(false)
+    nav.voltar()
+    expect(nav.pediuVoltar()).toBe(true)
+  })
+})
